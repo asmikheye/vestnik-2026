@@ -1374,11 +1374,12 @@ article{overscroll-behavior-y:contain} @media(max-width:420px){article,dialog{ov
 /* Праздничное оформление полей выпуска */
 .brand-mark{display:block;flex:none;width:48px;height:52px;background:url("wreath.svg") center/contain no-repeat;animation:none;margin:-6px 0}
 .ny-trim{position:absolute;inset:0;pointer-events:none;user-select:none;z-index:12;background:url("festoon.svg") center top/700px auto no-repeat}
-.ny-trim:before,.ny-trim:after{content:"";position:absolute;top:75px;left:0;width:44px;height:650px;background:url("fir-edge.svg") left center/contain no-repeat}
-.ny-trim:after{left:auto;right:0;transform:scaleX(-1)}
+.ny-edges{position:fixed;inset:0;pointer-events:none;z-index:2}
+.ny-edges:before,.ny-edges:after{content:"";position:absolute;top:50%;margin-top:max(-22.57vw,-40.12vh);left:0;width:min(3.05556vw,5.4321vh);height:min(45.14vw,80.24vh);background:url("fir-edge.svg") left center/contain no-repeat}
+.ny-edges:after{left:auto;right:0;transform:scaleX(-1)}
 @media(max-aspect-ratio:4/5),(max-width:900px){
  .ny-trim{background-size:min(96%,430px) auto}
- .ny-trim:before,.ny-trim:after{display:none}
+ .ny-edges:before,.ny-edges:after{display:none}
  .brand-mark{width:32px;height:35px;margin:0}
  .brand{gap:5px}
  header{top:clamp(36px,11vw,49px)}
