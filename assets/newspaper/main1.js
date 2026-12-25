@@ -841,12 +841,12 @@ function returnFromGame(index){
  if(current!==14)return;
  gameFrame.contentWindow.postMessage('courier-suspend','*');
  if(document.fullscreenElement===gameFrame)document.exitFullscreen().catch(()=>{});
- go(index===13?13:15);
+ consumeWheelGesture();go(index===13?13:15);
 }
 window.addEventListener('message',e=>{
  if(!gameFrame || e.source!==gameFrame.contentWindow || !(e.origin===location.origin || (location.protocol==='file:' && e.origin==='null')))return;
  const d=e.data;
- if(d==='courier-ready'){sendGameAudio();return;}
+ if(d==='courier-ready'){sendGameAudio();gameFrame.contentWindow.postMessage(current===14?'courier-resume':'courier-suspend','*');return;}
  if(current!==14)return;
  if(d==='courier-back')returnFromGame(13);
  else if(d==='courier-return')returnFromGame(15);
@@ -860,7 +860,7 @@ window.addEventListener('message',e=>{
 });
 function go(index) {
   if (index < 0 || index >= SCENES.length || index === current) return;
-  if(current===14 && gameFrame){try{gameFrame.contentWindow?.CourierSea?.suspend();}catch(_){}gameFrame.style.display="none";}
+  if(current===14 && gameFrame){gameFrame.contentWindow.postMessage('courier-suspend','*');try{gameFrame.contentWindow?.CourierSea?.suspend();}catch(_){}gameFrame.style.display="none";}
   const dir = index > current ? 1 : -1;
   document.querySelectorAll("article.leave").forEach(a=>a.remove());const old = $("article:not(.leave)");
   const id = ++token;
@@ -871,7 +871,7 @@ function go(index) {
     setTimeout(() => old.remove(), 480);
   }
 
-  current = index; resetPage(index);
+  current = index; resetPage(index);resetSlideHint();
   lockUntil = performance.now() + 420;
 
   const meta = SCENE_META[index];
@@ -887,7 +887,7 @@ function go(index) {
   root.append(art);
   if(index===14){
     effects.forEach(a=>a.pause()); bell.pause();
-    if(!gameFrame){gameFrame=document.createElement('iframe');gameFrame.src='game.html?embedded=1';gameFrame.title='Курьер по дну';gameFrame.allow='fullscreen; autoplay';gameFrame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#082b40';gameFrame.addEventListener("load",sendGameAudio);document.body.append(gameFrame);}
+    if(!gameFrame){gameFrame=document.createElement('iframe');gameFrame.src='game.html?embedded=1&v=20261226-2';gameFrame.title='Курьер по дну';gameFrame.allow='fullscreen; autoplay';gameFrame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#082b40';gameFrame.addEventListener("load",sendGameAudio);document.body.append(gameFrame);}
     gameFrame.style.display='block';sendGameAudio();gameFrame.contentWindow.postMessage('courier-resume','*');try{gameFrame.contentWindow?.CourierSea?.resumeLoop();}catch(_){}
   }
   polishScene(art,index);if(index===6)setupComic(art);
@@ -978,35 +978,33 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "End") go(SCENES.length - 1);
 });
 
-let wheelSum = 0;
-let lastWheel = 0;
+// One wheel gesture = at most one slide, including transitions from the iframe.
+let wheelSum = 0,lastWheel = -Infinity,wheelConsumed=false;
+function consumeWheelGesture(){lastWheel=performance.now();wheelConsumed=true;wheelSum=0;}
 window.addEventListener("wheel", (e) => {
-  if (current===14 || $("dialog[open]") || e.ctrlKey || e.target.closest?.("input")) return;
-  const art = $("article:not(.leave)");
-  if (art && getComputedStyle(art).overflowY === "auto" && art.scrollHeight > art.clientHeight + 6) {
-    if ((e.deltaY > 0 && art.scrollTop + art.clientHeight < art.scrollHeight - 4) ||
-        (e.deltaY < 0 && art.scrollTop > 4)) {
-      return;
-    }
+  resetSlideHint();
+  if (current===14 || $("dialog[open]") || e.ctrlKey || e.metaKey || e.target.closest?.("input") || Math.abs(e.deltaX)>Math.abs(e.deltaY) || !e.deltaY) return;
+  const now=performance.now();
+  if(now-lastWheel>280){wheelConsumed=false;wheelSum=0;}
+  lastWheel=now;
+  if(wheelConsumed||now<lockUntil)return;
+  const art=$("article:not(.leave)");
+  if(art&&getComputedStyle(art).overflowY==="auto"&&art.scrollHeight>art.clientHeight+6){
+    if((e.deltaY>0&&art.scrollTop+art.clientHeight<art.scrollHeight-4)||(e.deltaY<0&&art.scrollTop>4))return;
   }
-  const now = performance.now();
-  if (now - lastWheel > 180) wheelSum = 0;
-  lastWheel = now;
-  if (now < lockUntil) return;
-  wheelSum += e.deltaY * (e.deltaMode ? 35 : 1);
-  if (Math.abs(wheelSum) >= 42) {
-    go(current + Math.sign(wheelSum));
-    wheelSum = 0;
-  }
-}, { passive: true });
+  const delta=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);
+  if(wheelSum*delta<0)wheelSum=0;
+  wheelSum+=delta;
+  if(Math.abs(wheelSum)>=44){const next=current+Math.sign(wheelSum);consumeWheelGesture();go(next);}
+},{passive:true});
 
-let touchY = 0;
+let touchY = 0, touchX=0, touchSlide=-1;
 root.addEventListener("touchstart", (e) => {
-  touchY = e.touches[0].clientY;
+  touchSlide=e.touches.length===1&&!e.target.closest?.("input,button,dialog")?current:-1;touchY=e.touches[0].clientY;touchX=e.touches[0].clientX;
 }, { passive: true });
 
 root.addEventListener("touchend", (e) => {
-  if ($("dialog[open]")) return; const dy = touchY - e.changedTouches[0].clientY;
+  if ($("dialog[open]")||touchSlide!==current||current===14) return; const dy = touchY - e.changedTouches[0].clientY;if(Math.abs(dy)<Math.abs(touchX-e.changedTouches[0].clientX)*1.3)return;touchSlide=-1;
   if (Math.abs(dy) < 50 || performance.now() < lockUntil) return;
   const art = $("article:not(.leave)");
   if (art && getComputedStyle(art).overflowY === "auto" && art.scrollHeight > art.clientHeight + 6) {
@@ -1059,6 +1057,14 @@ const notes={
 const autoBtn=$('#auto'),extra=$('#extra')
 let playing=!slow,elapsed=0,limit=0,prevTime=performance.now(),lastNote=-1,touched=false
 function note(){const lines=notes[current]||[],j=Math.floor(elapsed/10500)%Math.max(1,lines.length);if(j===lastNote)return;lastNote=j;extra.textContent=lines[j]||'';if(!slow)extra.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:420})}
+let hintTimer;
+function resetSlideHint(){
+  clearTimeout(hintTimer);btnDown.classList.remove('slide-attention');
+  if(current<0||current===14||current===SCENES.length-1||document.hidden)return;
+  hintTimer=setTimeout(()=>{if(current!==14&&current!==SCENES.length-1&&!document.hidden&&!$('dialog[open]'))btnDown.classList.add('slide-attention');else resetSlideHint();},20000);
+}
+['pointerdown','keydown','touchstart','touchmove'].forEach(type=>window.addEventListener(type,resetSlideHint,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',resetSlideHint);
 function resetPage(index){
  elapsed=0;lastNote=-1;touched=false;limit=[12,24,55,55,54,54,62,40,42,50,56,48,34,39,0,18,60][index]*1000
  $('#pos').textContent=(index+1)+' / '+SCENES.length;note();showMode()

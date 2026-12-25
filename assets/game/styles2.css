@@ -1,2 +1,17 @@
 #cs-top3{margin:10px auto 0;padding:8px 14px;background:#082538b8;border:1px solid #ffffff40;border-radius:12px;color:#ffe1a0;font:600 13px/1.5 system-ui;width:max-content;max-width:90%}#cs-save-name{padding:8px;background:#ffca65;color:#17283b;border-radius:8px}#cs-name-status{display:block;color:#ffdc91}
-#cs-paper-nav{position:absolute;top:60px;right:12px;z-index:2147483647;display:flex;gap:6px;pointer-events:auto}#cs-paper-nav button{background:#ffca65;color:#17283b;border:2px solid #fff0b0;border-radius:12px;padding:10px 12px;font:bold 14px system-ui;cursor:pointer}@media(max-width:420px){#cs-paper-nav button{padding:7px 9px;font-size:12px}.cs-vol input{display:block;width:45px}}
+
+/* Publication continuity */
+.cs-page-count{position:absolute;z-index:7;bottom:calc(7px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0b173bca;border:1px solid #e7c47a66;color:#fff0c7;border-radius:999px;padding:7px 13px;font:700 12px/1.15 system-ui;white-space:nowrap;touch-action:none;cursor:default}
+.cs-page-count span{font-weight:500;color:#e5d5b4}
+.cs-results{inset:52px 0 42px; padding-top:8px}
+.cs-start{padding-bottom:48px}
+.cs-result-actions{display:flex;align-items:center;gap:9px;flex:none}
+.cs-root button.cs-continue-paper{background:linear-gradient(180deg,#d74a5a,#a7243f);color:#fff;border:1px solid #ffb1b5;border-radius:15px;padding:9px 16px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;font:800 15px/1.2 system-ui;box-shadow:0 3px 10px #0004}
+.cs-continue-paper small{font:500 11px/1.4 system-ui;color:#ffe6e6;margin-top:3px}
+#cs-board-list{max-height:min(42vh,360px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#ffd166 #171a48}
+.cs-board-list li{grid-template-columns:30px minmax(0,1fr) auto}
+@media(max-width:820px){.cs-result-actions{width:100%;justify-content:center;flex:1 1 auto}.cs-sticky .cs-btn-main{width:auto;flex:1;padding:0 12px;min-height:50px}.cs-continue-paper{flex:1}}
+@media(max-width:420px){.cs-vol input{display:block;width:45px}.cs-root button.cs-continue-paper{padding:8px;font-size:13px}.cs-continue-paper small{font-size:10px}.cs-sticky .cs-btn-main{padding:0 10px;font-size:15px}.cs-page-count{font-size:11px}}
+@media(max-height:430px){.cs-results{inset:49px 0 34px}.cs-start{padding-top:42px;padding-bottom:34px;gap:10px}.cs-page-count{bottom:3px;padding:5px 10px}}
+
+.cs-reading-hint{font:500 12px/1.4 system-ui;color:#e8e9f5;text-shadow:0 1px 4px #000}.cs-touch-hint{display:none}@media(pointer:coarse){.cs-touch-hint{display:inline}.cs-mouse-hint{display:none}}

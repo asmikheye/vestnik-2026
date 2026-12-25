@@ -1362,3 +1362,8 @@ p {
 .trail>div{padding:8px 12px;font-size:17px}.trail h3{font-size:23px}.legendSpread{grid-template-columns:1.25fr 1fr 1fr}.legendSpread .portrait{padding:21px 24px}.portrait h2{font-size:36px}.portrait p,.portrait blockquote{font-size:18px;line-height:1.35;margin:12px 0}.portrait blockquote{padding-top:12px}.statline{margin:9px 0 0}.statline strong{font-size:38px}.coffeeQuotes{display:grid;gap:0;margin:6px 0 0}.coffeeQuotes>div{display:grid;grid-template-columns:97px 1fr;gap:8px;border-top:1px solid #42244433;padding:8px 0;margin:0;line-height:1.24;align-items:start}.coffeeQuotes b{font-size:14px}.folioG{margin-top:auto;color:#ffd088;font:14px M;padding-top:12px;border-top:1px solid #ffe5ad66}
 @media(max-aspect-ratio:4/5),(max-width:900px){.legendSpread{grid-template-columns:1fr}.legendSpread .portrait{padding:16px}.coffeeQuotes>div{grid-template-columns:84px 1fr}.townPress>.brief h3{font-size:28px}.townPress blockquote{font-size:21px}.trail>div{padding:12px 0}.portrait h2{font-size:29px}.trail .solved{padding:12px}.profile{padding:12px}.orbit{margin:12px auto}}
 @media(prefers-reduced-motion:reduce){.orbit *{animation:none!important}}
+
+/* Inactivity cue, never used on the game or final slide */
+#down.slide-attention{animation:vestnik-slide-cue 1.65s ease-in-out infinite;outline:2px solid var(--a);outline-offset:3px}
+@keyframes vestnik-slide-cue{0%,100%{transform:translateY(0);opacity:.75;box-shadow:0 0 0 0 transparent}50%{transform:translateY(3px);opacity:1;box-shadow:0 0 0 5px #ffffff25}}
+@media(prefers-reduced-motion:reduce){#down.slide-attention{animation:none}}

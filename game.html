@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Курьер по дну — Вестник смены · 2026</title>
 <link rel="stylesheet" href="assets/game/styles1.css">
-<link rel="stylesheet" href="assets/game/styles2.css"></head>
+<link rel="stylesheet" href="assets/game/styles2.css?v=20261226-2"></head>
 <body>
 
 <div class="cs-root" id="cs-root">
@@ -71,9 +71,11 @@
       <div class="cs-phrase">«Персики сами себя не доставят»</div>
       <button class="cs-btn cs-btn-main" id="cs-start-btn" type="button">Нырнуть</button>
       <div class="cs-how">Удерживай — всплывай, отпусти — ко дну. На дне курьер бежит сам. Ранец тратит воздух быстрее, а удары отнимают его сразу.</div>
-      <div class="cs-best" id="cs-best"></div><div id="cs-top3" aria-live="polite"></div>
+      <div class="cs-best" id="cs-best"></div><div class="cs-reading-hint"><span class="cs-mouse-hint">Колесо мыши — листать газету</span><span class="cs-touch-hint">Свайп вверх или вниз по номеру слайда — листать газету</span></div><div id="cs-top3" aria-live="polite"></div>
     </div>
   </div>
+
+  <div id="cs-page-count" class="cs-page-count" title="Листай колесом или свайпом по номеру слайда" aria-label="Слайд 15 из 17. Впереди ещё два слайда">15 / 17 <span>· ещё 2 слайда</span></div>
 
   <!-- единый экран после попытки -->
   <div class="cs-overlay cs-results" id="cs-over">
@@ -83,7 +85,10 @@
           <div class="cs-over-kicker" id="cs-over-kicker">Курьер всплыл</div>
           <div class="cs-over-phrase" id="cs-over-phrase"></div>
         </div>
-        <button class="cs-btn cs-btn-main" id="cs-retry" type="button">Нырнуть снова</button>
+        <div class="cs-result-actions">
+          <button id="cs-continue-paper" class="cs-btn cs-continue-paper" type="button"><span>Продолжить чтение →</span><small>Впереди ещё 2 слайда</small></button>
+          <button class="cs-btn cs-btn-main" id="cs-retry" type="button">Нырнуть снова</button>
+        </div>
       </div>
 
       <div class="cs-res-grid">
@@ -159,6 +164,6 @@
   </div>
 </div>
 
-<script src="assets/game/main1.js"></script>
+<script src="assets/game/main1.js?v=20261226-2"></script>
 </body>
 </html>
