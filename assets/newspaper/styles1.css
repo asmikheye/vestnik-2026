@@ -1,5 +1,6 @@
 @font-face {
   font-family: M;
+  font-display: swap;
   src: url(42f1d9457585365a.ttf);
   font-weight: bold;
 }
@@ -1367,3 +1368,29 @@ p {
 #down.slide-attention{animation:vestnik-slide-cue 1.65s ease-in-out infinite;outline:2px solid var(--a);outline-offset:3px}
 @keyframes vestnik-slide-cue{0%,100%{transform:translateY(0);opacity:.75;box-shadow:0 0 0 0 transparent}50%{transform:translateY(3px);opacity:1;box-shadow:0 0 0 5px #ffffff25}}
 @media(prefers-reduced-motion:reduce){#down.slide-attention{animation:none}}
+
+article{overscroll-behavior-y:contain} @media(max-width:420px){article,dialog{overflow-wrap:anywhere}header>*{min-width:0}}
+
+/* Праздничное оформление полей выпуска */
+.brand-mark{display:block;flex:none;width:48px;height:52px;background:url("wreath.svg") center/contain no-repeat;animation:none;margin:-6px 0}
+.ny-trim{position:absolute;inset:0;pointer-events:none;user-select:none;z-index:12;background:url("festoon.svg") center top/700px auto no-repeat}
+.ny-trim:before,.ny-trim:after{content:"";position:absolute;top:75px;left:0;width:44px;height:650px;background:url("fir-edge.svg") left center/contain no-repeat}
+.ny-trim:after{left:auto;right:0;transform:scaleX(-1)}
+@media(max-aspect-ratio:4/5),(max-width:900px){
+ .ny-trim{background-size:min(96%,430px) auto}
+ .ny-trim:before,.ny-trim:after{display:none}
+ .brand-mark{width:32px;height:35px;margin:0}
+ .brand{gap:5px}
+ header{top:clamp(36px,11vw,49px)}
+ main article[class]{top:calc(clamp(36px,11vw,49px) + 44px)!important}
+}
+@media(max-height:540px) and (max-width:900px){
+ .ny-trim{display:none}
+ header{top:8px}
+ main article[class]{top:52px!important}
+}
+@media(max-width:355px){
+ header{left:8px;right:8px;gap:4px}
+ header button{padding:7px 8px}
+ .brand span:nth-child(2){font-size:10px}
+}

@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a2a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Курьер по дну — Вестник смены · 2026</title>
 <link rel="stylesheet" href="assets/game/styles1.css">
-<link rel="stylesheet" href="assets/game/styles2.css?v=20261226-2"></head>
+<link rel="stylesheet" href="assets/game/styles2.css?v=20261226-4"></head>
 <body>
 
 <div class="cs-root" id="cs-root">
@@ -70,8 +70,15 @@
     <div class="cs-start-mid">
       <div class="cs-phrase">«Персики сами себя не доставят»</div>
       <button class="cs-btn cs-btn-main" id="cs-start-btn" type="button">Нырнуть</button>
-      <div class="cs-how">Удерживай — всплывай, отпусти — ко дну. На дне курьер бежит сам. Ранец тратит воздух быстрее, а удары отнимают его сразу.</div>
-      <div class="cs-best" id="cs-best"></div><div class="cs-reading-hint"><span class="cs-mouse-hint">Колесо мыши — листать газету</span><span class="cs-touch-hint">Свайп вверх или вниз по номеру слайда — листать газету</span></div><div id="cs-top3" aria-live="polite"></div>
+      <div class="cs-how">Удерживай, чтобы всплыть. Отпусти, чтобы опуститься. Береги воздух!</div>
+      <section class="sea-guide" aria-label="Бонусы на маршруте"><h2>Бонусы на маршруте</h2><div class="sea-grid"><div><canvas aria-hidden="true" width="96" height="96" id="guide-shield"></canvas><span><b>Сердце</b>Спасает от удара</span></div>
+<div><canvas aria-hidden="true" width="96" height="96" id="guide-magnet"></canvas><span><b>Магнит</b>Тянет монеты · 8+ с</span></div>
+<div><canvas aria-hidden="true" width="96" height="96" id="guide-coffee"></canvas><span><b>Кофе</b>+30% скорости · 5 с</span></div>
+<div><canvas aria-hidden="true" width="96" height="96" id="guide-lamp"></canvas><span><b>Баллада</b>Чистит путь на 76 м</span></div>
+<div><canvas aria-hidden="true" width="96" height="96" id="guide-rocket"></canvas><span><b>Ракета</b>Рывок и таран · 2,6 с</span></div>
+<div><canvas aria-hidden="true" width="96" height="96" id="guide-tank"></canvas><span><b>Баллон</b>+6 с воздуха</span></div>
+<div><canvas aria-hidden="true" width="96" height="96" id="guide-pocket"></canvas><span><b>Пузырь</b>+5 с воздуха</span></div>
+</div></section><div class="cs-best" id="cs-best"></div><div class="cs-reading-hint"><span class="cs-mouse-hint">Колесо мыши — листать газету</span><span class="cs-touch-hint">Свайп вверх или вниз по номеру слайда — листать газету</span></div><div id="cs-top3" aria-live="polite"></div>
     </div>
   </div>
 
@@ -164,6 +171,6 @@
   </div>
 </div>
 
-<script src="assets/game/main1.js?v=20261226-2"></script>
+<script src="assets/game/main1.js?v=20261226-4"></script>
 </body>
 </html>

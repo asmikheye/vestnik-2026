@@ -699,12 +699,13 @@ let soundOn = true;
 let volume = 0.40;
 let lastWish = -1;
 
-const music = new Audio(AUDIO_PATHS.music);
+function lazyAudio(src){const a=new Audio();a.preload="none";a.src=src;return a;}
+const music = lazyAudio(AUDIO_PATHS.music);
 music.loop = true;
 music.volume = volume;
 
-const effects = AUDIO_PATHS.effects.map((src) => new Audio(src));
-const bell = new Audio(AUDIO_PATHS.bell);
+const effects = AUDIO_PATHS.effects.map((src) => lazyAudio(src));
+const bell = lazyAudio(AUDIO_PATHS.bell);
 
 function startMusic() {
   if (soundOn && music.paused && !document.hidden) {
@@ -887,7 +888,7 @@ function go(index) {
   root.append(art);
   if(index===14){
     effects.forEach(a=>a.pause()); bell.pause();
-    if(!gameFrame){gameFrame=document.createElement('iframe');gameFrame.src='game.html?embedded=1&v=20261226-2';gameFrame.title='Курьер по дну';gameFrame.allow='fullscreen; autoplay';gameFrame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#082b40';gameFrame.addEventListener("load",sendGameAudio);document.body.append(gameFrame);}
+    if(!gameFrame){gameFrame=document.createElement('iframe');gameFrame.src='game.html?embedded=1&v=20261226-4';gameFrame.title='Курьер по дну';gameFrame.allow='fullscreen; autoplay';gameFrame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#082b40';gameFrame.addEventListener("load",sendGameAudio);document.body.append(gameFrame);}
     gameFrame.style.display='block';sendGameAudio();gameFrame.contentWindow.postMessage('courier-resume','*');try{gameFrame.contentWindow?.CourierSea?.resumeLoop();}catch(_){}
   }
   polishScene(art,index);if(index===6)setupComic(art);
@@ -904,7 +905,7 @@ function go(index) {
 
   if (index === 0 || index === SCENES.length - 1) addFireworks(art);
   if (index === 1) yearShow(art, id);
-  startMusic();
+  if(index!==0 || navigator.userActivation?.hasBeenActive) startMusic();
   if (index === 4) playEffect(2);
   if (index === 6 && !slow) {
     setTimeout(() => token === id && playBell(), 600);
@@ -998,8 +999,10 @@ window.addEventListener("wheel", (e) => {
   if(Math.abs(wheelSum)>=44){const next=current+Math.sign(wheelSum);consumeWheelGesture();go(next);}
 },{passive:true});
 
+let scrollStart=0;
 let touchY = 0, touchX=0, touchSlide=-1;
 root.addEventListener("touchstart", (e) => {
+  scrollStart=$("article:not(.leave)")?.scrollTop||0;
   touchSlide=e.touches.length===1&&!e.target.closest?.("input,button,dialog")?current:-1;touchY=e.touches[0].clientY;touchX=e.touches[0].clientX;
 }, { passive: true });
 
@@ -1011,7 +1014,7 @@ root.addEventListener("touchend", (e) => {
     const atEdge = dy > 0
       ? art.scrollTop + art.clientHeight >= art.scrollHeight - 6
       : art.scrollTop <= 4;
-    if (!atEdge) return;
+    if (!atEdge || Math.abs(art.scrollTop-scrollStart)>6) return;
   }
   startMusic();
   go(current + Math.sign(dy));
