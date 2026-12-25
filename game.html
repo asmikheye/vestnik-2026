@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Курьер по дну — Вестник смены · 2026</title>
+<link rel="stylesheet" href="assets/game/styles1.css">
+<link rel="stylesheet" href="assets/game/styles2.css"></head>
+<body>
+
+<div class="cs-root" id="cs-root">
+  <canvas class="cs-canvas" id="cs-canvas" aria-label="Игра Курьер по дну"></canvas>
+
+  <div class="cs-topbar" id="cs-topbar">
+    <div class="cs-tool cs-vol" id="cs-vol">
+      <button type="button" id="cs-mute" aria-label="Отключить звук" style="display:inline-flex;align-items:center;gap:6px">
+        <svg viewBox="0 0 20 20" id="cs-ic-snd"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor"/><path id="cs-ic-wave" d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <input id="cs-vol-range" type="range" min="0" max="100" step="1" value="70" aria-label="Громкость">
+    </div>
+    <button class="cs-tool" id="cs-fs-btn" type="button" aria-label="Во весь экран">
+      <svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="cs-hud" id="cs-hud" hidden>
+    <div class="cs-hud-l">
+      <div class="cs-o2" id="cs-o2">
+        <div class="cs-o2-top">
+          <svg class="cs-o2-ic" viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="6.5" fill="#bfefff"/><rect x="9" y="15" width="6" height="4" rx="1" fill="#9aa7bd"/><circle cx="9.6" cy="7.6" r="1.8" fill="#fff"/></svg>
+          <span class="cs-o2-label">Кислород</span>
+          <b class="cs-o2-num" id="cs-o2-num">30</b><span class="cs-o2-unit">с</span>
+        </div>
+        <div class="cs-o2-bar"><i id="cs-o2-fill"></i><b class="cs-o2-bub"></b></div>
+      </div>
+      <div class="cs-route">
+        <div class="cs-route-head"><span>Турция</span><b id="cs-pct">0%</b><span>Берег</span></div>
+        <div class="cs-route-bar"><i id="cs-route-fill"></i><em id="cs-route-best" hidden></em><u id="cs-route-mark"></u></div>
+        <div class="cs-route-foot">
+          <span class="cs-coinpill" id="cs-coinpill"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#f0a020"/><circle cx="10" cy="10" r="6.2" fill="#ffd766"/><rect x="8.8" y="6" width="2.4" height="8" fill="#f0a020"/></svg><span id="cs-coins">0</span></span>
+          <span class="cs-dist" id="cs-dist">0 м</span>
+        </div>
+      </div>
+    </div>
+    <div class="cs-hud-r">
+      <button class="cs-icon-btn" id="cs-pause" type="button" aria-label="Пауза"><span class="cs-pause-ic"></span></button>
+      <div class="cs-chips">
+        <div class="cs-chip" id="cs-chip-shield"></div>
+        <div class="cs-chip" id="cs-chip-magnet"></div>
+        <div class="cs-chip" id="cs-chip-coffee"></div>
+        <div class="cs-chip" id="cs-chip-rocket"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cs-hint" id="cs-hint" hidden>Удерживай — всплывай. Отпусти — ко дну<small id="cs-hint-sub"></small></div>
+  <div class="cs-zone" id="cs-zone"></div>
+  <div class="cs-toast" id="cs-toast" role="status"></div>
+
+  <!-- стартовый слайд: название, подзаголовок и центральная кнопка -->
+  <div class="cs-overlay cs-start cs-show" id="cs-start">
+    <div class="cs-start-top">
+      <div class="cs-kicker">Вестник смены · 2026</div>
+      <h1 class="cs-title">Курьер по дну</h1>
+      <div class="cs-subtitle">Большое персиковое приключение</div>
+    </div>
+    <div class="cs-start-mid">
+      <div class="cs-phrase">«Персики сами себя не доставят»</div>
+      <button class="cs-btn cs-btn-main" id="cs-start-btn" type="button">Нырнуть</button>
+      <div class="cs-how">Удерживай — всплывай, отпусти — ко дну. На дне курьер бежит сам. Ранец тратит воздух быстрее, а удары отнимают его сразу.</div>
+      <div class="cs-best" id="cs-best"></div><div id="cs-top3" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- единый экран после попытки -->
+  <div class="cs-overlay cs-results" id="cs-over">
+    <div class="cs-panel">
+      <div class="cs-sticky">
+        <div>
+          <div class="cs-over-kicker" id="cs-over-kicker">Курьер всплыл</div>
+          <div class="cs-over-phrase" id="cs-over-phrase"></div>
+        </div>
+        <button class="cs-btn cs-btn-main" id="cs-retry" type="button">Нырнуть снова</button>
+      </div>
+
+      <div class="cs-res-grid">
+        <section class="cs-res-col">
+          <div class="cs-record" id="cs-record">Новый личный рекорд!</div>
+          <div class="cs-big"><span id="cs-over-dist">0</span><small>м</small></div>
+          <div class="cs-over-label">пройдено по дну</div>
+          <div class="cs-route cs-route-res">
+            <div class="cs-route-head"><span>Турция</span><b id="cs-res-pct">0%</b><span>Берег</span></div>
+            <div class="cs-route-bar"><i id="cs-res-fill"></i><em id="cs-res-best" hidden></em><u id="cs-res-mark"></u></div>
+          </div>
+          <div class="cs-stats">
+            <div><b id="cs-st-coins">0</b><span>монет за попытку</span></div>
+            <div><b id="cs-st-earned">0</b><span>начислено</span></div>
+            <div><b id="cs-st-balance">0</b><span>всего монет</span></div>
+          </div>
+          <div class="cs-earn" id="cs-earn"></div>
+          <label class="cs-name">Имя в таблице
+            <input id="cs-name" type="text" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Твоё имя"><button id="cs-save-name" type="button">Сохранить результат</button><small id="cs-name-status" aria-live="polite"></small>
+          </label>
+        </section>
+
+        <section class="cs-res-col">
+          <div class="cs-panel-title">Снаряжение</div>
+          <div class="cs-panel-sub">Монеты сохраняются после каждой завершённой попытки</div>
+          <div class="cs-balance">Доступно: <span id="cs-balance">0</span> монет</div>
+
+          <div class="cs-shop-item" id="cs-item-aq">
+            <div class="cs-shop-ic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="16" rx="4" fill="#b8c4d8"/><rect x="8" y="8" width="8" height="2.4" fill="#7f8ca6"/><rect x="10" y="1.5" width="4" height="3" rx="1" fill="#7f8ca6"/><path d="M12 19v3" stroke="#3a4460" stroke-width="2"/></svg></div>
+            <div class="cs-shop-txt"><b>Акваланг</b><span id="cs-aq-desc"></span><div class="cs-pips" id="cs-aq-pips"></div></div>
+            <button class="cs-btn cs-btn-ghost" id="cs-aq-buy" type="button"></button>
+          </div>
+          <div class="cs-shop-item" id="cs-item-jp">
+            <div class="cs-shop-ic"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="12" rx="3" fill="#ffc94d"/><path d="M9 17l-2 5h3l1-5zM15 17l2 5h-3l-1-5z" fill="#ff9f43"/><circle cx="12" cy="11" r="3" fill="#fff6cf"/></svg></div>
+            <div class="cs-shop-txt"><b>Реактивный ранец</b><span id="cs-jp-desc"></span><div class="cs-pips" id="cs-jp-pips"></div></div>
+            <button class="cs-btn cs-btn-ghost" id="cs-jp-buy" type="button"></button>
+          </div>
+          <div class="cs-shop-item" id="cs-item-mg">
+            <div class="cs-shop-ic"><svg viewBox="0 0 24 24"><path d="M6 5h4v8a2 2 0 0 0 4 0V5h4v8a6 6 0 0 1-12 0z" fill="#e94f4f"/><rect x="6" y="5" width="4" height="3.4" fill="#dfe6f5"/><rect x="14" y="5" width="4" height="3.4" fill="#dfe6f5"/></svg></div>
+            <div class="cs-shop-txt"><b>Магнит</b><span id="cs-mg-desc"></span><div class="cs-pips" id="cs-mg-pips"></div></div>
+            <button class="cs-btn cs-btn-ghost" id="cs-mg-buy" type="button"></button>
+          </div>
+        </section>
+      </div>
+
+      <section class="cs-board">
+        <div class="cs-panel-title" id="cs-board-title">Лучшие пловцы</div>
+        <div class="cs-panel-sub" id="cs-board-sub"></div>
+        <ol class="cs-board-list" id="cs-board-list"></ol>
+        <div class="cs-note" id="cs-board-note"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="cs-overlay cs-center" id="cs-pause-ov">
+    <div class="cs-panel cs-narrow">
+      <div class="cs-panel-title" style="font-size:22px;text-align:center">Пауза</div>
+      <div class="cs-panel-sub" style="text-align:center">Персики подождут. Ненадолго.</div>
+      <button class="cs-btn cs-btn-main" id="cs-resume" type="button" style="width:100%">Продолжить</button>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px">
+        <button class="cs-btn cs-btn-ghost" id="cs-pause-end" type="button">Завершить попытку</button>
+        <button class="cs-btn cs-btn-ghost" id="cs-pause-exit" type="button">Закрыть игру</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cs-closed" id="cs-closed" hidden>
+  <div class="cs-closed-box">
+    <div class="cs-closed-title">Курьер по дну</div>
+    <div>Игра закрыта. Персики ждут.</div>
+    <button id="cs-reopen" type="button">Открыть игру</button>
+  </div>
+</div>
+
+<script src="assets/game/main1.js"></script>
+</body>
+</html>
