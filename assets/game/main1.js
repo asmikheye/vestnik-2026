@@ -719,7 +719,7 @@ function render(){
   ctx.setTransform(k,0,0,k,0,0);
   ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
   updatePalette();
-  drawSky(); drawWater(); drawSurface(); drawFar(); drawMid(); drawDunes(); drawGround(); drawDecor(); drawShore();
+  drawSky(); winterSky(); drawWater(); drawSurface(); winterIce(); drawFar(); drawMid(); drawDunes(); drawGround(); drawDecor(); winterFloor(); drawShore();
   W.shx=0; W.shy=0;
   if(W.shake>0.05){ W.shx=(Math.random()*2-1)*W.shake; W.shy=(Math.random()*2-1)*W.shake; }
   drawWorld();
@@ -730,6 +730,44 @@ function render(){
     var tg=(W.mode==='play'&&W.thrust&&!A.muted)?0.09:0;
     A.thrG.gain.setTargetAtTime(tg,A.ctx.currentTime,0.05);
     A.thrF.frequency.setTargetAtTime(380+clamp(-W.p.vy,-400,600)*0.4,A.ctx.currentTime,0.08);
+  }
+}
+
+/* Winter scenery: render-only, deterministic, no gameplay state changes. */
+function winterSky(){
+  var p=clamp(W.p.x/CFG.LEN,0,1), w=view.W, h=SURF;
+  ctx.save(); ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+  var n=Math.min(90,Math.max(18,Math.round(w*h/4200*(1+p*2))));
+  for(var i=0;i<n;i++){
+    var x=((hash(i*113+9)*(w+40)-VT*(5+hash(i*17)*12))%(w+40)+(w+40))%(w+40)-20;
+    var y=(hash(i*71+4)*h+VT*(7+hash(i*31)*13))%h;
+    ctx.globalAlpha=.35+hash(i*43)*.5;circ(x,y,.7+hash(i*19)*1.5,'#eaf7ff');
+  }
+  ctx.restore();
+}
+function winterIce(){
+  var cell=420, px=W.p.x, w=view.W, a=Math.floor((px-CFG.PLAYER_X)/cell)-1,b=Math.ceil((px-CFG.PLAYER_X+w)/cell)+1;
+  ctx.save();
+  for(var i=a;i<=b;i++){
+    var world=i*cell+hash(i*97+3)*160, p=world/CFG.LEN;
+    if(p<.12||p>.95||hash(i*73+11)>.25+p*.55)continue;
+    var x=sx(world)+Math.sin(VT*.35+i)*7,y=SURF+Math.sin(VT*1.2+i)*2,r=22+hash(i*41+8)*32;
+    ctx.save();ctx.translate(x,y);ctx.globalAlpha=.84;
+    ctx.fillStyle='#83b6d1';ctx.beginPath();ctx.moveTo(-r,-2);ctx.lineTo(-r*.65,10);ctx.lineTo(r*.38,13);ctx.lineTo(r,0);ctx.lineTo(r*.6,-6);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#e4f3ff';ctx.beginPath();ctx.moveTo(-r,-2);ctx.lineTo(-r*.6,-8);ctx.lineTo(r*.35,-10);ctx.lineTo(r,-1);ctx.lineTo(r*.1,4);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#a1c9e0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-r*.4,-5);ctx.lineTo(-r*.1,-1);ctx.lineTo(r*.15,-5);ctx.stroke();ctx.restore();
+  }ctx.restore();
+}
+function winterFloor(){
+  var cell=950,px=W.p.x,w=view.W,a=Math.floor((px-CFG.PLAYER_X)/cell)-1,b=Math.ceil((px-CFG.PLAYER_X+w)/cell)+1;
+  for(var i=a;i<=b;i++){
+    var world=i*cell+hash(i*83+1)*300,p=world/CFG.LEN;
+    if(p<.46||world>CFG.LEN-1100)continue;
+    up(world);ctx.globalAlpha=.58;
+    if(i%3===0){ctx.save();ctx.rotate(-.24);firTree(0,0,52,i);ctx.restore();}
+    else if(i%3===1){frr(-16,0,30,22,3,'#9c526c');ctx.fillStyle='#a9c6d8';ctx.fillRect(-4,0,5,22);ctx.fillRect(-16,10,30,4);ctx.strokeStyle='#a9c6d8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(-4,25,6,3,.5,0,TAU);ctx.ellipse(5,25,6,3,-.5,0,TAU);ctx.stroke();}
+    else {ctx.fillStyle='#8e5654';ctx.beginPath();ctx.ellipse(0,8,13,7,0,0,TAU);ctx.fill();ctx.strokeStyle='#8e5654';ctx.lineWidth=2;for(var j=-1;j<=1;j+=2){for(var k=0;k<3;k++){ctx.beginPath();ctx.moveTo(j*8,7+k*2);ctx.lineTo(j*(16+k*2),3+k*3);ctx.stroke();}circ(j*15,14,4,'#8e5654');}ctx.fillStyle='#ad5360';ctx.beginPath();ctx.moveTo(-8,14);ctx.lineTo(2,28);ctx.lineTo(9,14);ctx.fill();ctx.fillStyle='#dce7ee';ctx.fillRect(-9,13,19,3);circ(2,28,3,'#dce7ee');}
+    ctx.restore();
   }
 }
 
@@ -807,7 +845,7 @@ function boat(x,y,bob){
   ctx.fillStyle='#7a2e2e'; ctx.beginPath(); ctx.moveTo(-34,0); ctx.lineTo(34,0); ctx.lineTo(26,-16); ctx.lineTo(-28,-16); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#c8472f'; ctx.beginPath(); ctx.moveTo(-38,0); ctx.lineTo(40,0); ctx.lineTo(34,14); ctx.lineTo(-34,14); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#f3ead2'; ctx.fillRect(-14,14,22,14); ctx.fillStyle='#ffd166'; ctx.fillRect(-10,18,5,5); ctx.fillRect(-2,18,5,5);
-  ctx.restore();
+  ctx.fillStyle='#e6f2ff';ctx.fillRect(-28,-16,54,3);ctx.restore();
 }
 /* сигнальный фонарь: помечает лодку, с которой свисает якорь или сеть */
 function hazardLamp(x,y){
@@ -1007,6 +1045,11 @@ function drawShore(){
   ctx.strokeStyle='#527b64';ctx.lineWidth=4;ctx.beginPath();ctx.arc(72,39,8,0,TAU);ctx.stroke();circ(72,31,2.5,'#e66a69');
   frr(48,-2,48,5,2,'#e7edf9');
   garland(-5,149,82,7,14);
+  ctx.save();for(var sm=0;sm<4;sm++){var t=(VT*.24+sm*.25)%1;ctx.globalAlpha=(1-t)*.23;circ(118+t*23,132+t*25,4+t*6,'#e3eafa');}ctx.restore();
+  ctx.restore();
+  ctx.save();ctx.globalAlpha=.8;
+  for(var si=0;si<5;si++){ctx.fillStyle='#dcecff';ctx.beginPath();ctx.ellipse(35+si*60,0,29,5+si%2*3,0,0,TAU);ctx.fill();}
+  for(var li=0;li<2;li++){var lx=100+li*210;ctx.fillStyle='#40506b';ctx.fillRect(lx,0,3,43);frr(lx-5,39,13,12,2,'#ffdc91');ctx.fillStyle='#edf5ff';ctx.fillRect(lx-7,51,17,3);}
   ctx.restore();
   firTree(66,0,96,7);
   /* ящик с заказом — персики */
