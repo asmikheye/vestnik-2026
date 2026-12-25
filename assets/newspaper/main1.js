@@ -835,21 +835,32 @@ function polishScene(art,index){
  if(index===13){const fan=art.querySelector('.nb-fan');fan.querySelectorAll('.nb-sheet').forEach((e,i)=>{e.style.setProperty('--d',i*.13+'s');e.addEventListener('click',()=>{const d=document.createElement('dialog');d.className='edition-dialog';const img=e.querySelector('img').cloneNode();d.append(img);const pages=[[0],[1,2,3],[4,5],[6,7],[8,9]][i];let page=0;if(pages.length>1){const flip=document.createElement('button');flip.className='flipPaper';flip.textContent='Лист 1 из '+pages.length+' →';flip.onclick=()=>{page=(page+1)%pages.length;img.src=PHOTOS[pages[page]];flip.textContent='Лист '+(page+1)+' из '+pages.length+' →'};d.append(flip)}const b=document.createElement('button');b.textContent='Закрыть';b.onclick=()=>d.close();d.append(b);art.append(d);d.addEventListener('close',()=>d.remove());d.showModal();});});}
 }
 
-let gameFrame, gameReturnButton;
-function returnFromGame(){
+let gameFrame;
+function sendGameAudio(){if(gameFrame)gameFrame.contentWindow.postMessage({type:'courier-audio',volume,muted:!soundOn},'*');}
+function returnFromGame(index){
  if(current!==14)return;
- try{gameFrame.contentWindow.postMessage('courier-suspend','*');}catch(_){}
- if(document.fullscreenElement===gameFrame){document.exitFullscreen().catch(()=>{});}
- go(15);
+ gameFrame.contentWindow.postMessage('courier-suspend','*');
+ if(document.fullscreenElement===gameFrame)document.exitFullscreen().catch(()=>{});
+ go(index===13?13:15);
 }
-function showGameReturn(){
- if(!gameReturnButton){gameReturnButton=document.createElement('button');gameReturnButton.type='button';gameReturnButton.textContent='→ Вернуться в газету';gameReturnButton.style.cssText='position:fixed;top:64px;right:12px;z-index:2147483647;background:#ffca65;color:#17283b;border:2px solid #fff0b0;border-radius:12px;padding:12px 16px;font:bold 15px system-ui;cursor:pointer;pointer-events:auto';gameReturnButton.onclick=returnFromGame;document.body.append(gameReturnButton);}
- gameReturnButton.hidden=false;
-}
-window.addEventListener('message',e=>{if(e.source===gameFrame?.contentWindow && (e.origin===location.origin || (location.protocol==='file:' && e.origin==='null')) && e.data==='courier-return' && current===14)returnFromGame()});
+window.addEventListener('message',e=>{
+ if(!gameFrame || e.source!==gameFrame.contentWindow || !(e.origin===location.origin || (location.protocol==='file:' && e.origin==='null')))return;
+ const d=e.data;
+ if(d==='courier-ready'){sendGameAudio();return;}
+ if(current!==14)return;
+ if(d==='courier-back')returnFromGame(13);
+ else if(d==='courier-return')returnFromGame(15);
+ else if(d && d.type==='courier-audio' && Number.isFinite(d.volume) && typeof d.muted==='boolean'){
+ volume=Math.max(0,Math.min(1,d.volume)); soundOn=!d.muted;
+ volRange.value=String(Math.round(volume*100)); music.volume=volume;
+ music.muted=!soundOn; btnSound.textContent=soundOn?'Звук включён':'Без звука';
+ effects.forEach(a=>{a.volume=volume*.38;if(!soundOn)a.pause();});
+ if(!soundOn)bell.pause();else startMusic();
+ }
+});
 function go(index) {
   if (index < 0 || index >= SCENES.length || index === current) return;
-  if(current===14 && gameFrame){if(gameReturnButton)gameReturnButton.hidden=true;try{gameFrame.contentWindow?.CourierSea?.suspend();}catch(_){}gameFrame.style.display="none";}
+  if(current===14 && gameFrame){try{gameFrame.contentWindow?.CourierSea?.suspend();}catch(_){}gameFrame.style.display="none";}
   const dir = index > current ? 1 : -1;
   document.querySelectorAll("article.leave").forEach(a=>a.remove());const old = $("article:not(.leave)");
   const id = ++token;
@@ -876,8 +887,8 @@ function go(index) {
   root.append(art);
   if(index===14){
     effects.forEach(a=>a.pause()); bell.pause();
-    if(!gameFrame){gameFrame=document.createElement('iframe');gameFrame.src='game.html?embedded=1';gameFrame.title='Курьер по дну';gameFrame.allow='fullscreen; autoplay';gameFrame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#082b40';document.body.append(gameFrame);}
-    gameFrame.style.display='block';showGameReturn();gameFrame.contentWindow.postMessage('courier-resume','*');try{gameFrame.contentWindow?.CourierSea?.resumeLoop();}catch(_){}
+    if(!gameFrame){gameFrame=document.createElement('iframe');gameFrame.src='game.html?embedded=1';gameFrame.title='Курьер по дну';gameFrame.allow='fullscreen; autoplay';gameFrame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#082b40';gameFrame.addEventListener("load",sendGameAudio);document.body.append(gameFrame);}
+    gameFrame.style.display='block';sendGameAudio();gameFrame.contentWindow.postMessage('courier-resume','*');try{gameFrame.contentWindow?.CourierSea?.resumeLoop();}catch(_){}
   }
   polishScene(art,index);if(index===6)setupComic(art);
 
@@ -926,6 +937,7 @@ btnFull.addEventListener("click", () => {
 
 btnSound.addEventListener("click", () => {
   soundOn = !soundOn;
+  music.muted = !soundOn; sendGameAudio();
   btnSound.textContent = soundOn ? "Звук включён" : "Без звука";
   if (soundOn) {
     startMusic();
@@ -939,6 +951,7 @@ btnSound.addEventListener("click", () => {
 volRange.addEventListener("input", (e) => {
   volume = Number(e.target.value) / 100;
   music.volume = volume;
+  sendGameAudio();
   effects.forEach((a) => { a.volume = volume * 0.38; });
 });
 
@@ -1083,5 +1096,5 @@ requestAnimationFrame(run)
 
 
 resize();
-go(location.hash==='#game-return'?15:0);
+go(location.hash==='#game-back'?13:location.hash==='#game-return'?15:0);
 drawSnow(0);

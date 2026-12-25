@@ -1448,6 +1448,7 @@ function updateStartInfo(){ renderTop();
   $('cs-best').textContent=(bd>0?('Дальше всего: '+fmt(bd)+' из '+fmt(CFG.LEN/10)+' м'):'Берег ещё далеко')+(wins>0?(' · доставок: '+wins):'')+' · акваланг '+(g.aq+1);
 }
 function updateSoundUI(){
+  if($('cs-vol-range')) $('cs-vol-range').value=String(Math.round(A.vol*100));
   var b=$('cs-mute'); if(!b) return;
   var off=A.muted||A.vol<=0;
   b.setAttribute('aria-label',off?'Включить звук':'Отключить звук');
@@ -1687,8 +1688,9 @@ function bind(){
   on($('cs-aq-buy'),'click',function(){buy('aq');});
   on($('cs-jp-buy'),'click',function(){buy('jp');});
   on($('cs-mg-buy'),'click',function(){buy('mg');});
-  on($('cs-mute'),'click',function(){ if(A.muted||A.vol<=0){ setMuted(false); if(A.vol<=0) setVolume(0.7); audioUnlock(); sfxClick(); } else setMuted(true); });
-  on($('cs-vol-range'),'input',function(){ setVolume((+this.value)/100); audioUnlock(); });
+  function sendAudio(){if(window.parent!==window)window.parent.postMessage({type:'courier-audio',volume:A.vol,muted:A.muted},'*');}
+  on($('cs-mute'),'click',function(){ if(A.muted||A.vol<=0){ setMuted(false); if(A.vol<=0) setVolume(0.7); audioUnlock(); sfxClick(); } else setMuted(true); sendAudio(); });
+  on($('cs-vol-range'),'input',function(){ setVolume((+this.value)/100); audioUnlock(); sendAudio(); });
   on($('cs-vol-range'),'pointerdown',function(e){e.stopPropagation();});
   on($('cs-fs-btn'),'click',fsToggle);
   on($('cs-pause-exit'),'click',function(){if(window.parent===window)closeGame();});
@@ -1772,10 +1774,12 @@ migrateBoard();
 initHud(); bind();
 mount(null,{});
 {
- var back=document.createElement('button');back.id='cs-return-paper';back.textContent='→ Вернуться в газету';root.appendChild(back);
- back.addEventListener('click',function(){try{window.CourierSea.suspend();}catch(_){}if(window.parent!==window){window.parent.postMessage('courier-return','*');}else{location.href='index.html#game-return';}});
- window.addEventListener('message',function(e){if(e.source!==window.parent)return;if(e.data==='courier-suspend')window.CourierSea.suspend();if(e.data==='courier-resume')window.CourierSea.resumeLoop();});
- $('cs-pause-exit').textContent='Вернуться в газету';$('cs-pause-exit').addEventListener('click',function(e){e.stopImmediatePropagation();try{window.CourierSea.suspend();}catch(_){}if(window.parent!==window){window.parent.postMessage('courier-return','*');}else{location.href='index.html#game-return';}},true);
+ function leavePaper(previous){window.CourierSea.suspend();if(window.parent!==window){window.parent.postMessage(previous?'courier-back':'courier-return','*');}else{location.href='index.html'+(previous?'#game-back':'#game-return');}}
+ var nav=document.createElement('div');nav.id='cs-paper-nav';root.appendChild(nav);
+ ['← Назад','Далее →'].forEach(function(label,i){var btn=document.createElement('button');btn.type='button';btn.textContent=label;nav.appendChild(btn);btn.addEventListener('click',function(){leavePaper(i===0);});});
+ window.addEventListener('message',function(e){if(e.source!==window.parent || !(e.origin===location.origin || (location.protocol==='file:' && e.origin==='null')))return;var d=e.data;if(d==='courier-suspend')window.CourierSea.suspend();if(d==='courier-resume')window.CourierSea.resumeLoop();if(d&&d.type==='courier-audio'&&Number.isFinite(d.volume)&&typeof d.muted==='boolean'){setVolume(d.volume);setMuted(d.muted);}});
+ $('cs-pause-exit').textContent='Далее в газету';$('cs-pause-exit').addEventListener('click',function(e){e.stopImmediatePropagation();leavePaper(false);},true);
+ if(window.parent!==window)window.parent.postMessage('courier-ready','*');
 }
 if(new URLSearchParams(location.search).has('test')){var reset=document.createElement('button');reset.textContent='Сброс локального теста';reset.style.cssText='position:fixed;bottom:8px;right:8px;z-index:99999';document.body.append(reset);reset.onclick=function(){if(confirm('Удалить локальный прогресс и рекорды?')){Object.keys(localStorage).filter(k=>k.startsWith(NS)).forEach(k=>localStorage.removeItem(k));location.reload();}};}
 
